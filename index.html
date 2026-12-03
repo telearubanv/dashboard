@@ -720,6 +720,8 @@ function startPresent() {
 function stopPresent() { document.body.classList.remove('present'); slides.forEach((s) => { s.classList.remove('on'); s.style.zoom = ''; }); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); show(); drawVisible(true); }
 const step = (d) => { si = Math.max(0, Math.min(slides.length - 1, si + d)); fitSlide(); };
 document.getElementById('presentBtn').onclick = startPresent;
+// In-page links (#tab) switch tabs here, so they also work when the page is shown inside the staff login frame.
+document.addEventListener('click', (e) => { const l = e.target.closest && e.target.closest('a[href^="#"]'); if (!l || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const h = l.getAttribute('href'); if (location.hash !== h) location.hash = h; else show(); });
 document.getElementById('pprev').onclick = () => step(-1); document.getElementById('pnext').onclick = () => step(1); document.getElementById('pexit').onclick = stopPresent;
 document.addEventListener('keydown', (e) => { if (!document.body.classList.contains('present')) return;
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); step(1); }
