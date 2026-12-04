@@ -76,7 +76,7 @@ h3 { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
 .kpi-feature .kpi-label { font-size: 13px; color: var(--orange); }
 .kpi-feature .kpi-num { font-size: clamp(54px, 11vw, 104px); letter-spacing: -.02em; color: #fff; margin: 10px 0 6px; }
 .kpi-feature .kpi-sub { font-size: 16px; }
-.pbtn.sugg { text-decoration: none; margin-right: 8px; }
+.pbtn.sugg { text-decoration: none; margin-right: 8px; } .pbtn.sugg .sl { margin-left: 5px; } .pbtn.sugg.icon .sl { display: none; }
 .sugg-big { display: inline-block; background: var(--orange); color: #fff; font-weight: 700; padding: 12px 22px; border-radius: 12px; text-decoration: none; font-size: 16px; }
 .sugg-big:hover { filter: brightness(1.05); }
 body.present .pbtn.sugg { display: none; }
@@ -855,8 +855,9 @@ function setLang(l) {
 // (where the wheel can't scroll sideways), the tabs wrap onto a second row so every tab stays visible.
 // Phones and tablets keep the swipeable single row.
 const FINE = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : { matches: false };
-function fitTabs() { const n = document.querySelector('nav.tabs'); if (!n) return; n.classList.remove('tight', 'multi');
+function fitTabs() { const n = document.querySelector('nav.tabs'); if (!n) return; n.classList.remove('tight', 'multi'); const sg = document.querySelector('.pbtn.sugg'); if (sg) sg.classList.remove('icon');
   if (n.scrollWidth > n.clientWidth + 1) n.classList.add('tight');
+  if (sg && n.scrollWidth > n.clientWidth + 1) sg.classList.add('icon');
   if (n.scrollWidth > n.clientWidth + 1 && FINE.matches) { n.classList.remove('tight'); n.classList.add('multi'); } }
 // mouse wheel over a single-row tab bar that overflows scrolls it sideways
 document.querySelector('nav.tabs') && document.querySelector('nav.tabs').addEventListener('wheel', (e) => { const n = e.currentTarget;
