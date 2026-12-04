@@ -181,6 +181,14 @@ footer.foot { margin: 46px 0 0; padding: 18px 0 40px; border-top: 1px solid var(
 .lbr.first .fill { background: var(--orange); }
 .brand .lg-chip { background: #fff; border-radius: 8px; padding: 3px 7px; display: inline-flex; align-items: center; height: 38px; }
 .brand .lg-chip img { height: 32px; width: auto; display: block; }
+.hero-art { float: right; margin: 0 0 16px 24px; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.3); background: #000; }
+.hero-art img { display: block; width: 300px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+@media (max-width: 640px) { .hero-art { float: none; margin: 0 0 18px; } .hero-art img { width: 100%; } }
+.plogo { display: none; }
+body.present .plogo { display: block; position: fixed; z-index: 30; left: 18px; bottom: 14px; background: #fff; border-radius: 10px; padding: 6px 10px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+body.present .plogo.off { display: none; }
+.plogo img { display: block; width: 70px; height: auto; }
+@media print { .plogo { display: none !important; } }
 .hero-logo { float: right; background: #fff; border-radius: 16px; padding: 14px 18px; margin: 0 0 16px 24px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .hero-logo img { display: block; width: 190px; height: auto; }
 @media (max-width: 640px) { .hero-logo { float: none; display: inline-block; margin: 0 0 18px; } .hero-logo img { width: 140px; } }
@@ -201,7 +209,7 @@ footer.foot { margin: 46px 0 0; padding: 18px 0 40px; border-top: 1px solid var(
 body.present .top, body.present footer.foot, body.present details.defs { display: none; }
 body.present { background: var(--cream); overflow: hidden; }
 body.present .slide { display: none !important; }
-body.present .slide.on { display: flex !important; flex-direction: column; justify-content: safe center; position: fixed; inset: 0; overflow: auto; padding: 30px 0 60px; background: var(--cream); }
+body.present .slide.on { display: flex !important; flex-direction: column; justify-content: safe center; position: fixed; inset: 0; overflow: auto; padding: 30px 0 84px; background: var(--cream); }
 body.present .slide.on > .wrap { width: 100%; }
 body.present .hero.slide.on { background: var(--navy); }
 body.present .panel[hidden] { display: block; }
@@ -456,7 +464,11 @@ function slider(p, S) {
 })();
 
 // ---------- Program tabs ----------
-CFG.programs.forEach((r) => { const p = addPanel(r.tab, r.tabLabel, 'programs', r.tabSub); hero(p, r); r.sections.forEach((s) => section(p, s)); });
+CFG.programs.forEach((r) => { const p = addPanel(r.tab, r.tabLabel, 'programs', r.tabSub); const hw = hero(p, r);
+  // the program's artwork (same picture as in the Overview slider, so it is stored only once)
+  const card = CFG.slider && CFG.slider.cards.find((c) => c.tab === r.tab);
+  if (card && card.img) { const fig = el('div', 'hero-art'); const im = el('img'); im.src = card.img; im.alt = card.name; fig.append(im); hw.insertBefore(fig, hw.children[1]); }
+  r.sections.forEach((s) => section(p, s)); });
 
 // ---------- Social media ----------
 // What was posted around a platform's best day (Facebook / Instagram), or the most-watched videos that day (YouTube)
@@ -741,11 +753,12 @@ function fitSlide() {
   slides.forEach((s) => { s.classList.remove('on'); s.style.zoom = ''; });
   const s = slides[si]; s.classList.add('on');
   const vw = window.innerWidth, vh = window.innerHeight;
-  const contentH = () => [...s.children].reduce((a, c) => a + c.offsetHeight, 0) + 90;
+  const contentH = () => [...s.children].reduce((a, c) => a + c.offsetHeight, 0) + 114;
   s.style.zoom = 1; drawVisible(true);
   let z = Math.max(0.55, Math.min(1.5, vh / contentH()));
   for (let k = 0; k < 3; k++) { s.style.zoom = z; drawVisible(true); const need = contentH() * z; if (need <= vh) break; z = Math.max(0.55, z * vh / need); }
   document.getElementById('pcount').textContent = (si + 1) + ' / ' + slides.length;
+  plogo.classList.toggle('off', !!s.querySelector('.hero-logo'));
   const pid = s.closest('.panel').id.slice(2); history.replaceState(null, '', '#' + pid); markCurrent(panels.find((x) => x.id === pid));
 }
 function startPresent() {
@@ -762,6 +775,8 @@ function startPresent() {
 function stopPresent() { document.body.classList.remove('present'); slides.forEach((s) => { s.classList.remove('on'); s.style.zoom = ''; }); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); show(); drawVisible(true); }
 const step = (d) => { si = Math.max(0, Math.min(slides.length - 1, si + d)); fitSlide(); };
 document.getElementById('presentBtn').onclick = startPresent;
+// Telearuba logo on every slide (bottom left; hidden on slides that already show the big logo)
+const plogo = el('div', 'plogo'); { const im = el('img'); im.src = CFG.logo; im.alt = 'Telearuba'; plogo.append(im); } document.body.append(plogo);
 // In-page links (#tab) switch tabs here, so they also work when the page is shown inside the staff login frame.
 document.addEventListener('click', (e) => { const l = e.target.closest && e.target.closest('a[href^="#"]'); if (!l || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const h = l.getAttribute('href'); if (location.hash !== h) location.hash = h; else show(); });
 document.getElementById('pprev').onclick = () => step(-1); document.getElementById('pnext').onclick = () => step(1); document.getElementById('pexit').onclick = stopPresent;
