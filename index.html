@@ -271,6 +271,36 @@ body.present .pnav { display: flex; position: fixed; z-index: 30; right: 18px; b
 }
 @media (max-width: 600px) { body.mob #presentBtn { display: none; } body.mob .top .ver { display: none; } body.mob #presentBtn + .acct { margin-left: auto; } }
 body.present .btm, body.present .acct, body.present .bsheet, body.present .shbg, body.present .acmenu { display: none !important; }
+
+/* ---- laptops and PCs (wider than 900px): two rows, header on top, tabs underneath (option A, Dec 2026) ---- */
+body.dsk .top .wrap { flex-wrap: wrap; row-gap: 0; padding-bottom: 0; min-height: 0; }
+body.dsk .top .wrap > .brand, body.dsk .top .wrap > .ver, body.dsk .top .wrap > .lang, body.dsk .top .wrap > .pbtn, body.dsk .top .wrap > .acct { margin-top: 4px; margin-bottom: 4px; }
+body.dsk .top .lang { margin-left: auto; }
+body.dsk.has-acct .top .lang, body.dsk #signoutBtn { display: none !important; }
+body.dsk.has-acct .pbtn.sugg { margin-left: auto; margin-right: 0; background: #1B2E4C; color: var(--cream); }
+body.dsk.has-acct .pbtn.sugg:hover { background: #24395C; }
+body.dsk nav.tabs { order: 10; flex: 1 1 100%; gap: 2px; align-items: stretch; min-height: 46px; margin-top: 6px; border-top: 1px solid #1D2F4D; }
+body.dsk nav.tabs a, body.dsk nav.tabs .ddbtn { display: inline-flex; align-items: center; border-radius: 0; background: none !important; color: var(--soft2); padding: 0 14px; font-size: 14.5px; border-bottom: 3px solid transparent; font-weight: 400; }
+body.dsk nav.tabs a:hover, body.dsk nav.tabs .ddbtn:hover, body.dsk nav.tabs .ddbtn[aria-expanded="true"] { color: #fff; border-bottom-color: #3A4C6B; }
+body.dsk nav.tabs a[aria-current="page"], body.dsk nav.tabs .ddbtn.active { color: #fff; font-weight: 700; border-bottom-color: var(--orange); }
+body.dsk nav.tabs.tight a, body.dsk nav.tabs.tight .ddbtn { padding: 0 9px; font-size: 13.5px; }
+body.dsk nav.tabs .tsep { display: inline-flex; align-items: center; gap: 0; margin: 0 6px 0 10px; padding-left: 14px; border-left: 1px solid #2B3D5C; font-size: 10.5px; letter-spacing: .1em; color: #7F8FA8; text-transform: uppercase; align-self: center; height: 20px; }
+nav.tabs .tsep { display: none; }
+body.dsk.has-acct .acct { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; height: 36px; padding: 0 10px 0 12px; border-radius: 18px; border: 0; background: var(--orange); color: var(--navy); font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; flex: none; }
+body.dsk.has-acct .acct::after { content: '▾'; font-size: 10px; margin-left: 2px; }
+body.dsk .shbg.open { display: block; position: fixed; inset: 0; z-index: 45; background: transparent; }
+body.dsk .acmenu .mobonly { display: none !important; }
+  body.dsk .acmenu { position: fixed; z-index: 46; right: 10px; top: calc(62px + env(safe-area-inset-top)); width: min(320px, calc(100vw - 20px)); background: #fff; color: var(--navy); border-radius: 14px; box-shadow: 0 12px 36px rgba(0,0,0,.35); padding: 8px; }
+  body.dsk .acmenu.open { display: block; }
+  body.dsk .acmenu .who { padding: 10px 12px 12px; border-bottom: 1px solid #eee; margin-bottom: 4px; }
+  body.dsk .acmenu .who small { display: block; color: var(--muted); font-size: 12px; } body.dsk .acmenu .who b { font-size: 15px; word-break: break-all; }
+  body.dsk .acmenu .mi { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 12px; border: 0; background: none; border-radius: 10px; font: inherit; font-size: 15px; color: var(--navy); text-decoration: none; text-align: left; cursor: pointer; }
+  body.dsk .acmenu .mi:active { background: #F6F4EE; }
+  body.dsk .acmenu .mi .ic { width: 22px; text-align: center; flex: none; }
+  body.dsk .acmenu .lang { margin-left: auto; border-color: var(--line); }
+  body.dsk .acmenu .lang button { color: var(--navy); font-size: 12px; padding: 5px 10px; }
+  body.dsk .acmenu .mi.out { color: #B3261E; font-weight: 600; border-top: 1px solid #eee; border-radius: 0 0 10px 10px; margin-top: 4px; }
+body.dsk .acmenu { top: var(--acm-top, 64px); right: var(--acm-right, 20px); }
 @media print { .top, .pnav { display: none; } .panel[hidden] { display: block; } .slide { break-inside: avoid; } }
 </style>
 </head>
@@ -941,14 +971,16 @@ if (window.ResizeObserver) { let fq; new ResizeObserver(() => { cancelAnimationF
   const row = (ic, label, tag) => { const r = el(tag || 'button', 'mi'); if (r.tagName === 'BUTTON') r.type = 'button'; r.append(el('span', 'ic', ic), el('span', null, label)); acm.append(r); return r; };
   const lr = row('🌐', 'Language', 'div'); const lg = el('div', 'lang'); lg.setAttribute('role', 'group'); lg.setAttribute('aria-label', 'Language');
   LANGS.forEach(([k, s2, n]) => { const b = el('button'); b.type = 'button'; b.dataset.l = k; b.textContent = s2; b.title = n; b.setAttribute('aria-pressed', k === LANG); b.onclick = () => setLang(k); lg.append(b); }); lr.append(lg);
-  row('▶', 'Present full screen').onclick = () => { closeAll(); document.getElementById('presentBtn').click(); };
-  const sg = document.querySelector('.pbtn.sugg'); if (sg) { const r = row('💡', 'Send a suggestion or request', 'a'); r.href = sg.href; r.target = '_blank'; r.rel = 'noopener'; r.addEventListener('click', closeAll); }
+  row('▶', 'Present full screen').classList.add('mobonly'); acm.lastChild.onclick = () => { closeAll(); document.getElementById('presentBtn').click(); };
+  const sg = document.querySelector('.pbtn.sugg'); if (sg) { const r = row('💡', 'Send a suggestion or request', 'a'); r.classList.add('mobonly'); r.href = sg.href; r.target = '_blank'; r.rel = 'noopener'; r.addEventListener('click', closeAll); }
   if (so) { const r = row('⎋', 'Sign out'); r.classList.add('out'); r.onclick = () => so.click(); }
-  acct.onclick = (e) => { e.stopPropagation(); openOne(acm); };
+  acct.onclick = (e) => { e.stopPropagation(); const r = acct.getBoundingClientRect(); acm.style.setProperty('--acm-top', (r.bottom + 8) + 'px'); acm.style.setProperty('--acm-right', Math.max(8, window.innerWidth - r.right) + 'px'); openOne(acm); };
+  if (user) document.body.classList.add('has-acct');
+  const sp = tabsNav.querySelector('a[href="#sponsors"]'); if (sp) { const t = el('span', 'tsep', 'Internal'); sp.before(t); }
   acm.addEventListener('click', (e) => e.stopPropagation());
   bg.onclick = closeAll; document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
   window.__btmMark = (cur) => { items.forEach(({ key, b }) => b.classList.toggle('on', !!cur && (cur.group || cur.id) === key)); panels.forEach((y) => { if (y.sa) y.sa.setAttribute('aria-current', y === cur ? 'page' : 'false'); }); };
-  const apply = () => { document.body.classList.toggle('mob', MQ.matches); if (!MQ.matches) closeAll(); };
+  const apply = () => { document.body.classList.toggle('mob', MQ.matches); document.body.classList.toggle('dsk', !MQ.matches); closeAll(); requestAnimationFrame(fitTabs); };
   if (MQ.addEventListener) MQ.addEventListener('change', apply); else if (MQ.addListener) MQ.addListener(apply);
   apply(); show();
 })();
