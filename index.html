@@ -329,7 +329,18 @@ body.present .pnav { display: flex; position: fixed; z-index: 30; right: 18px; b
   body.mob .acmenu .lang button { color: var(--navy); font-size: 12px; padding: 5px 10px; }
   body.mob .acmenu .mi.out { color: #B3261E; font-weight: 600; border-top: 1px solid #eee; border-radius: 0 0 10px 10px; margin-top: 4px; }
 }
-@media (max-width: 600px) { body.mob #presentBtn { display: none; } body.mob .top .ver { display: none; } body.mob #presentBtn + .acct { margin-left: auto; } }
+
+.bell { display: none; }
+body.has-acct .bell { display: inline-flex; position: relative; align-items: center; justify-content: center; flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; background: #1B2E4C; cursor: pointer; font-size: 17px; line-height: 1; }
+body.dsk.has-acct .bell { margin-left: 10px; margin-top: 4px; margin-bottom: 4px; } body.mob.has-acct .bell { margin-left: auto; } body.mob #presentBtn + .bell { margin-left: 10px; } body.mob .bell + .acct { margin-left: 8px !important; }
+.bell-n { position: absolute; top: -3px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #D93025; color: #fff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--navy); }
+body.present .bell { display: none !important; }
+body .acmenu.bellm { width: min(420px, calc(100vw - 20px)); max-height: min(75vh, 620px); overflow-y: auto; padding: 6px 14px 10px; }
+.bellm .bell-hd { padding: 10px 2px 8px; border-bottom: 1px solid #eee; } .bellm .bell-hd b { display: block; font-size: 16px; } .bellm .bell-hd small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.bellm .attn-row { color: var(--navy); text-decoration: none; padding: 11px 2px; } .bellm .attn-row:hover { background: #F6F4EE; }
+.bellm .attn-go { border: 0; padding: 0; background: none; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.bellm .attn-h { font-size: 14px; line-height: 1.35; } .bellm .attn-s { font-size: 12px; }
+@media (max-width: 600px) { body.mob #presentBtn + .bell { margin-left: auto; } body.mob #presentBtn { display: none; } body.mob .top .ver { display: none; } body.mob #presentBtn + .acct { margin-left: auto; } }
 body.present .btm, body.present .acct, body.present .bsheet, body.present .shbg, body.present .acmenu { display: none !important; }
 
 /* ---- laptops and PCs (wider than 900px): two rows, header on top, tabs underneath (option A, Dec 2026) ---- */
@@ -594,7 +605,6 @@ function slider(p, S) {
 (function overview() {
   const o = CFG.overview; const p = addPanel('overview', 'Overview');
   const hw = hero(p, o.hero); const hl = el('div', 'hero-logo'); const im = el('img'); im.src = CFG.logo; im.alt = 'Telearuba'; hl.append(im); hw.insertBefore(hl, hw.children[1]);
-
   if (CFG.slider) slider(p, CFG.slider);
   const w = block(p, o.table);
   const card = el('div', 'card tablewrap'); w.append(card);
@@ -1101,7 +1111,7 @@ if (window.ResizeObserver) { let fq; new ResizeObserver(() => { cancelAnimationF
   const bg = el('div', 'shbg'); document.body.append(bg);
   const acm = el('div', 'acmenu'); acm.setAttribute('role', 'menu'); document.body.append(acm);
   const sheets = {}; const items = [];
-  const closeAll = () => { Object.values(sheets).forEach((x) => x.classList.remove('open')); acm.classList.remove('open'); bg.classList.remove('open'); };
+  const closeAll = () => { Object.values(sheets).forEach((x) => x.classList.remove('open')); acm.classList.remove('open'); if (window.__bellMenu) window.__bellMenu.classList.remove('open'); bg.classList.remove('open'); };
   const openOne = (box) => { const was = box.classList.contains('open'); closeAll(); if (!was) { box.classList.add('open'); bg.classList.add('open'); } };
   const seen = new Set();
   panels.forEach((x) => {
@@ -1121,6 +1131,7 @@ if (window.ResizeObserver) { let fq; new ResizeObserver(() => { cancelAnimationF
   const acct = el('button', 'acct' + (user ? '' : ' dots')); acct.type = 'button'; acct.setAttribute('aria-haspopup', 'true');
   acct.textContent = user ? user.split(/[._-]/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') : '⋯';
   acct.setAttribute('aria-label', user ? 'Account and settings' : 'Settings'); acct.title = user || 'Settings';
+
   document.querySelector('.top .wrap').append(acct);
   if (user) { const w = el('div', 'who'); w.append(el('small', null, 'Signed in as'), el('b', null, user)); acm.append(w); }
   const row = (ic, label, tag) => { const r = el(tag || 'button', 'mi'); if (r.tagName === 'BUTTON') r.type = 'button'; r.append(el('span', 'ic', ic), el('span', null, label)); acm.append(r); return r; };
